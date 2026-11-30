@@ -263,6 +263,20 @@ assert.equal(cena.nombreDeRespuesta({ id: 'a' }, peñistasCena), 'Ana')
 const conExterno = cena.resumenCena([{ id: 'ext-1', nombre: 'Juanmi', externo: true, asiste: true, entrantes: ['croquetas'], principal: 'secreto' }], peñistasCena)
 assert.equal(conExterno.van.length, 1, 'los antiguos cuentan en la cena')
 assert.equal(conExterno.sinResponder.length, 4, 'pero no cambian quién falta por responder')
+{
+  const est = estadoEleccion({
+    capitanes: ['c1', 'c2'],
+    elecciones: [
+      { id: 'z', nombre: 'Zacarías', equipo: 'B' },
+      { id: 'm', nombre: 'Manolo', equipo: 'A' },
+      { id: 'a', nombre: 'Álvaro', equipo: 'A' },
+      { id: 'b', nombre: 'Bea', equipo: 'B' },
+    ],
+    participantes: ['c1', 'c2', 'z', 'm', 'a', 'b'].map((id) => ({ id, tipo: 'peñista', nombre: id === 'c1' ? 'Pepe' : id === 'c2' ? 'Toni' : { z: 'Zacarías', m: 'Manolo', a: 'Álvaro', b: 'Bea' }[id] })),
+  })
+  assert.deepEqual(est.equipoA.map((m) => m.nombre), ['Pepe', 'Álvaro', 'Manolo'], 'capitán y luego alfabético, no orden de elección')
+  assert.deepEqual(est.equipoB.map((m) => m.nombre), ['Toni', 'Bea', 'Zacarías'])
+}
 console.log('OK: cena de Navidad')
 
 console.log('\nTodas las comprobaciones de lógica pasaron correctamente.')

@@ -55,11 +55,14 @@ export function estadoEleccion({ capitanes, elecciones = [], participantes }) {
       tipo: 'peñista',
       nombre: '—',
     }
+    // El capitán primero y el resto por orden alfabético, NO por orden de
+    // elección: así no se ve quién ha salido el último.
     return [
       { ...capitan, esCapitan: true, sigueApuntado: idsParticipantes.has(capitan.id) },
       ...elecciones
         .filter((e) => e.equipo === letra)
-        .map((e) => ({ ...e, esCapitan: false, sigueApuntado: idsParticipantes.has(e.id) })),
+        .map((e) => ({ ...e, esCapitan: false, sigueApuntado: idsParticipantes.has(e.id) }))
+        .sort((x, y) => (x.nombre ?? '').localeCompare(y.nombre ?? '', 'es', { sensitivity: 'base' })),
     ]
   }
 
