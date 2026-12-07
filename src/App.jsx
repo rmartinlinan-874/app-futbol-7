@@ -19,7 +19,7 @@ import Bienvenida from './components/Bienvenida'
 import CenaExterna from './components/CenaExterna'
 
 // Tiempo mínimo que se ve la pantalla de bienvenida con el logo al abrir la app.
-const DURACION_BIENVENIDA_MS = 7000
+const DURACION_BIENVENIDA_MS = 3000
 import './App.css'
 
 const NOMBRE_PEÑA_POR_DEFECTO = 'Mi Peña'
