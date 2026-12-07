@@ -35,6 +35,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Revisar el código (nombres que no existen, etc.)
+        run: npm run lint
+
       - name: Comprobar la lógica
         run: node scripts/smoke-test-logica.mjs
 

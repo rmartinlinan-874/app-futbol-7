@@ -104,6 +104,24 @@ export function nombreDeRespuesta(respuesta, peñistas) {
   return peñistas.find((p) => p.id === respuesta.id)?.nombre ?? respuesta.nombre ?? '—'
 }
 
+/** Texto del resumen para mandar al restaurante. */
+export function textoParaRestaurante(resumen, nombreDe, cena = CENA) {
+  const lineas = [
+    `${cena.titulo} · ${cena.lugar} · ${cena.fecha.split('-').reverse().join('/')}`,
+    `Comensales: ${resumen.van.length}`,
+    '',
+    `Entrantes (${cena.maxEntrantes}):`,
+    ...resumen.entrantesGanadores.map((e) => `- ${e.nombre}`),
+    '',
+    'Principales:',
+    ...resumen.principales.map((p) => `- ${p.nombre}: ${p.quienes.length}`),
+    '',
+    'Por persona:',
+    ...resumen.van.map((r) => `- ${nombreDe(r.id)}: ${nombrePlato(r.principal, cena)}`),
+  ]
+  return lineas.join('\n')
+}
+
 export function nombrePlato(id, cena = CENA) {
   return [...cena.entrantes, ...cena.principales].find((p) => p.id === id)?.nombre ?? id
 }

@@ -277,6 +277,12 @@ assert.equal(conExterno.sinResponder.length, 4, 'pero no cambian quién falta po
   assert.deepEqual(est.equipoA.map((m) => m.nombre), ['Pepe', 'Álvaro', 'Manolo'], 'capitán y luego alfabético, no orden de elección')
   assert.deepEqual(est.equipoB.map((m) => m.nombre), ['Toni', 'Bea', 'Zacarías'])
 }
+{
+  const texto = cena.textoParaRestaurante(rc, (id) => cena.nombreDeRespuesta({ id }, peñistasCena))
+  assert.ok(texto.includes('Comensales: 2'), texto)
+  assert.ok(texto.includes('- Ana: Pulpo a la brasa o a la gallega'), texto)
+  assert.ok(texto.includes('- Bea: Secreto a la brasa'), texto)
+}
 console.log('OK: cena de Navidad')
 
 console.log('\nTodas las comprobaciones de lógica pasaron correctamente.')

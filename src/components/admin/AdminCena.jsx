@@ -1,24 +1,7 @@
 import { useState } from 'react'
-import { CENA, CONSULTANDO, nombreDeRespuesta, nombrePlato, resumenCena } from '../../lib/cena'
+import { CENA, CONSULTANDO, nombreDeRespuesta, nombrePlato, resumenCena, textoParaRestaurante } from '../../lib/cena'
 import { borrarRespuestaCena } from '../../lib/actions'
 import { formatearFechaLarga } from '../../lib/dates'
-
-function textoParaRestaurante(resumen, nombrePlano) {
-  const lineas = [
-    `${CENA.titulo} · ${formatearFechaLarga(CENA.fecha)}`,
-    `Comensales: ${resumen.van.length}`,
-    '',
-    `Entrantes (${CENA.maxEntrantes}):`,
-    ...resumen.entrantesGanadores.map((e) => `- ${e.nombre}`),
-    '',
-    'Principales:',
-    ...resumen.principales.map((p) => `- ${p.nombre}: ${p.quienes.length}`),
-    '',
-    'Por persona:',
-    ...resumen.van.map((r) => `- ${nombreDe(r.id)}: ${nombrePlato(r.principal)}`),
-  ]
-  return lineas.join('\n')
-}
 
 export default function AdminCena({ respuestasCena, peñistas }) {
   const [copiado, setCopiado] = useState(false)
@@ -56,13 +39,26 @@ export default function AdminCena({ respuestasCena, peñistas }) {
   const maxVotos = Math.max(1, ...resumen.votos.map((v) => v.votos))
   const ganadores = new Set(resumen.entrantesGanadores.map((e) => e.id))
 
+  const [textoVisible, setTextoVisible] = useState(null)
+
   async function copiar() {
+    const texto = textoParaRestaurante(resumen, nombrePlano)
     try {
-      await navigator.clipboard.writeText(textoParaRestaurante(resumen, nombrePlano))
+      await navigator.clipboard.writeText(texto)
       setCopiado(true)
       setTimeout(() => setCopiado(false), 2500)
     } catch {
-      window.prompt('Copia el resumen:', textoParaRestaurante(resumen, nombrePlano))
+      // Si el móvil no deja copiar, se enseña el texto para copiarlo a mano.
+      setTextoVisible(texto)
+    }
+  }
+
+  async function compartir() {
+    const texto = textoParaRestaurante(resumen, nombrePlano)
+    try {
+      await navigator.share({ text: texto })
+    } catch (e) {
+      if (e?.name !== 'AbortError') setTextoVisible(texto)
     }
   }
 
@@ -98,6 +94,28 @@ export default function AdminCena({ respuestasCena, peñistas }) {
         <button className="boton boton-primario boton-bloque" style={{ marginTop: 12 }} onClick={copiar}>
           {copiado ? '✅ Copiado' : '📋 Copiar resumen para el restaurante'}
         </button>
+        {typeof navigator !== 'undefined' && navigator.share && (
+          <button className="boton boton-secundario boton-bloque" style={{ marginTop: 8 }} onClick={compartir}>
+            📤 Enviar por WhatsApp u otra app
+          </button>
+        )}
+        <button
+          className="boton boton-secundario boton-bloque"
+          style={{ marginTop: 8 }}
+          onClick={() => setTextoVisible(textoVisible ? null : textoParaRestaurante(resumen, nombrePlano))}
+        >
+          {textoVisible ? 'Ocultar resumen' : '👀 Ver resumen'}
+        </button>
+        {textoVisible && (
+          <textarea
+            className="campo-texto"
+            readOnly
+            value={textoVisible}
+            rows={Math.min(20, textoVisible.split('\n').length + 1)}
+            style={{ marginTop: 8, fontFamily: 'inherit', fontSize: '0.85rem' }}
+            onFocus={(e) => e.target.select()}
+          />
+        )}
       </section>
 
       <section className="tarjeta">
